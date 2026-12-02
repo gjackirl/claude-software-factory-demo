@@ -181,17 +181,93 @@
     .footer-col ul a:hover { color: var(--white); }
     .footer-bottom { border-top: 1px solid #1e293b; margin-top: 2.5rem; padding-top: 1.5rem; text-align: center; font-size: .85rem; }
 
+    /* ── MOBILE NAV ── */
+    .nav-actions { display: flex; align-items: center; gap: .75rem; }
+    .nav-cta-mobile { display: none; }
+    .nav-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-toggle:focus-visible { outline: 3px solid #c7d2fe; outline-offset: 2px; }
+    .nav-toggle-bar {
+      position: absolute;
+      left: 11px;
+      width: 22px;
+      height: 2px;
+      background: var(--dark);
+      border-radius: 2px;
+      transition: transform .25s ease, opacity .2s ease;
+    }
+    .nav-toggle-bar:nth-child(1) { top: 15px; }
+    .nav-toggle-bar:nth-child(2) { top: 21px; }
+    .nav-toggle-bar:nth-child(3) { top: 27px; }
+    nav.is-open .nav-toggle-bar:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    nav.is-open .nav-toggle-bar:nth-child(2) { opacity: 0; }
+    nav.is-open .nav-toggle-bar:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
     @media (max-width: 768px) {
-      nav ul { display: none; }
+      .nav-toggle { display: block; }
+      .nav-cta-mobile { display: inline-block; text-decoration: none; font-weight: 600; font-size: .9rem; }
+      nav ul {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        padding: .5rem 6% 1.5rem;
+        background: var(--white);
+        box-shadow: 0 8px 16px rgba(0,0,0,.08);
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(-8px);
+        transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+      }
+      nav.is-open ul {
+        visibility: visible;
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity .2s ease, transform .2s ease;
+      }
+      nav ul li a {
+        display: block;
+        padding: 1rem .25rem;
+        font-size: 1.1rem;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      nav ul li:last-child a { border-bottom: none; }
+      nav ul .nav-cta {
+        margin-top: 1rem;
+        padding: .9rem 1.25rem;
+        text-align: center;
+        font-weight: 600;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      nav ul, .nav-toggle-bar { transition: none !important; }
     }
   </style>
 </head>
 <body>
 
 <!-- ── NAVIGATION ── -->
-<nav>
+<nav id="site-nav">
   <a href="#" class="logo">Lumi<span>Labs</span></a>
-  <ul>
+  <div class="nav-actions">
+    <a href="#contact" class="nav-cta nav-cta-mobile">Contact Us</a>
+    <button class="nav-toggle" type="button" aria-controls="nav-menu" aria-expanded="false" aria-label="Open menu">
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+    </button>
+  </div>
+  <ul id="nav-menu">
     <li><a href="#services">Services</a></li>
     <li><a href="#how">How It Works</a></li>
     <li><a href="#pricing">Pricing</a></li>
@@ -448,6 +524,32 @@
     &copy; 2026 LumiLabs Ltd. Registered in Ireland. Company No. 654321. All rights reserved.
   </div>
 </footer>
+
+<script>
+  (function () {
+    var nav = document.getElementById('site-nav');
+    var toggle = nav.querySelector('.nav-toggle');
+
+    function setOpen(open) {
+      nav.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!nav.classList.contains('is-open'));
+    });
+    nav.querySelectorAll('#nav-menu a').forEach(function (link) {
+      link.addEventListener('click', function () { setOpen(false); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); toggle.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!nav.contains(e.target)) setOpen(false);
+    });
+  })();
+</script>
 
 </body>
 </html>
